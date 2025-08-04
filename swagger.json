@@ -1,0 +1,379 @@
+{
+  "openapi": "3.0.0",
+  "info": {
+    "title": "API de Pedidos (Node + Prisma + MySQL[MariaDB])",
+    "version": "1.0.0",
+    "description": "Documentação da API sem GET por ID"
+  },
+  "servers": [
+    {
+      "url": "http://localhost:3001",
+      "description": "Servidor local"
+    }
+  ],
+  "tags": [
+    { "name": "Teste", "description": "Endpoint de teste da API" },
+    { "name": "Login", "description": "Gerar Token JWT" },
+    { "name": "Validacao", "description": "Endpoint de validação de token JWT" },
+    { "name": "CRUD de Usuarios", "description": "Endpoints para gerenciamento de usuários" },
+    { "name": "CRUD de Produtos", "description": "Endpoints para gerenciamento de produtos" },
+    { "name": "CRUD de Pedidos", "description": "Endpoints para gerenciamento de pedidos" }
+  ],
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
+      }
+    }
+  },
+  "paths": {
+    "/": {
+      "get": {
+        "tags": ["Teste"],
+        "summary": "Endpoint de teste geral da API",
+        "responses": {
+          "200": { "description": "Retorna uma mensagem de teste" },
+          "500": { "description": "Erro ao processar a requisição" }
+        }
+      }
+    },
+    "/api/login": {
+      "post": {
+        "tags": ["Login"],
+        "summary": "Gerar Token JWT",
+        "requestBody": {
+          "description": "Dados de login do usuário",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "email": {
+                    "type": "string",
+                    "example": "exemplo@email.com"
+                  },
+                  "senha": {
+                    "type": "string",
+                    "example": "senha123"
+                  }
+                },
+                "required": ["email", "senha"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Token JWT gerado com sucesso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "token": { "type": "string", "example": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..." }
+                  }
+                }
+              }
+            }
+          },
+          "401": { "description": "Credenciais inválidas" },
+          "500": { "description": "Erro ao gerar o token" }
+        }
+      }
+    },
+    "/api/validacao": {
+      "get": {
+        "tags": ["Validacao"],
+        "summary": "Endpoint de validação de token JWT",
+        "security": [{ "bearerAuth": [] }],
+        "responses": {
+          "200": { "description": "Token válido" },
+          "401": { "description": "Token inválido ou expirado" },
+          "500": { "description": "Erro ao validar o token" }
+        }
+      }
+    },
+    "/api/usuarios": {
+      "get": {
+        "tags": ["CRUD de Usuarios"],
+        "summary": "Obter todos os usuários",
+        "security": [{ "bearerAuth": [] }],
+        "responses": {
+          "200": { "description": "Lista de usuários cadastrados" },
+          "500": { "description": "Erro ao buscar os usuários" }
+        }
+      },
+      "post": {
+        "tags": ["CRUD de Usuarios"],
+        "summary": "Cadastrar um novo usuário",
+        "requestBody": {
+          "description": "Dados do usuário",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "nome": { "type": "string", "default": "Ana Silva" },
+                  "email": { "type": "string", "default": "ana.silva@email.com" },
+                  "senha": { "type": "string", "default": "senha123" },
+                  "tipo": {
+                    "type": "string",
+                    "enum": ["ADMIN", "CLIENTE"],
+                    "default": "CLIENTE"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": { "description": "Usuário cadastrado com sucesso" },
+          "400": { "description": "Erro ao cadastrar usuário" }
+        }
+      }
+    },
+    "/api/usuarios/{id}": {
+      "patch": {
+        "tags": ["CRUD de Usuarios"],
+        "summary": "Atualizar um usuário por ID",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "integer" }
+          }
+        ],
+        "requestBody": {
+          "description": "Dados a serem atualizados",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "nome": { "type": "string", "default": "Ana Silva Atualizada" },
+                  "email": { "type": "string", "default": "ana.silva.new@email.com" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Usuário atualizado com sucesso" },
+          "400": { "description": "Erro ao atualizar usuário" },
+          "404": { "description": "Usuário não encontrado" }
+        }
+      },
+      "delete": {
+        "tags": ["CRUD de Usuarios"],
+        "summary": "Deletar um usuário por ID",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "integer" }
+          }
+        ],
+        "responses": {
+          "204": { "description": "Usuário deletado com sucesso" },
+          "404": { "description": "Usuário não encontrado" }
+        }
+      }
+    },
+    "/api/produtos": {
+      "get": {
+        "tags": ["CRUD de Produtos"],
+        "summary": "Obter todos os produtos",
+        "responses": {
+          "200": { "description": "Lista de produtos cadastrados" },
+          "500": { "description": "Erro ao buscar os produtos" }
+        }
+      },
+      "post": {
+        "tags": ["CRUD de Produtos"],
+        "summary": "Cadastrar um novo produto",
+        "security": [{ "bearerAuth": [] }],
+        "requestBody": {
+          "description": "Dados do produto",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "nome": { "type": "string", "default": "Notebook Dell" },
+                  "descricao": { "type": "string", "default": "Notebook de alto desempenho" },
+                  "preco": { "type": "number", "format": "float", "default": 4500.00 }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": { "description": "Produto cadastrado com sucesso" },
+          "400": { "description": "Erro ao cadastrar produto" }
+        }
+      }
+    },
+    "/api/produtos/{id}": {
+      "patch": {
+        "tags": ["CRUD de Produtos"],
+        "summary": "Atualizar um produto por ID",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "integer" }
+          }
+        ],
+        "requestBody": {
+          "description": "Dados do produto a serem atualizados",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "nome": { "type": "string", "default": "Notebook Dell atualizado" },
+                  "descricao": { "type": "string", "default": "Nova descrição do produto" },
+                  "preco": { "type": "number", "format": "float", "default": 4700.00 }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Produto atualizado com sucesso" },
+          "400": { "description": "Erro ao atualizar produto" },
+          "404": { "description": "Produto não encontrado" }
+        }
+      },
+      "delete": {
+        "tags": ["CRUD de Produtos"],
+        "summary": "Deletar um produto por ID",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "integer" }
+          }
+        ],
+        "responses": {
+          "204": { "description": "Produto deletado com sucesso" },
+          "404": { "description": "Produto não encontrado" }
+        }
+      }
+    },
+    "/api/pedidos": {
+      "get": {
+        "tags": ["CRUD de Pedidos"],
+        "summary": "Obter todos os pedidos",
+        "responses": {
+          "200": { "description": "Lista de pedidos cadastrados" },
+          "500": { "description": "Erro ao buscar os pedidos" }
+        }
+      },
+      "post": {
+        "tags": ["CRUD de Pedidos"],
+        "summary": "Cadastrar um novo pedido",
+        "security": [{ "bearerAuth": [] }],
+        "requestBody": {
+          "description": "Dados do pedido",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "usuarioId": {
+                    "type": "integer",
+                    "default": 1
+                  },
+                  "produtoId": {
+                    "type": "integer",
+                    "default": 1
+                  },
+                  "quantidade": {
+                    "type": "integer",
+                    "default": 2
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": { "description": "Pedido cadastrado com sucesso" },
+          "400": { "description": "Erro ao cadastrar pedido" }
+        }
+      }
+    },
+    "/api/pedidos/{id}": {
+      "patch": {
+        "tags": ["CRUD de Pedidos"],
+        "summary": "Atualizar um pedido por ID",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "integer" }
+          }
+        ],
+        "requestBody": {
+          "description": "Dados do pedido",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "usuarioId": {
+                    "type": "integer",
+                    "default": 1
+                  },
+                  "produtoId": {
+                    "type": "integer",
+                    "default": 1
+                  },
+                  "quantidade": {
+                    "type": "integer",
+                    "default": 2
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Pedido atualizado com sucesso" },
+          "400": { "description": "Erro ao atualizar pedido" },
+          "404": { "description": "Pedido não encontrado" }
+        }
+      },
+      "delete": {
+        "tags": ["CRUD de Pedidos"],
+        "summary": "Deletar um pedido por ID",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "integer" }
+          }
+        ],
+        "responses": {
+          "204": { "description": "Pedido deletado com sucesso" },
+          "404": { "description": "Pedido não encontrado" }
+        }
+      }
+    }
+  }
+}
